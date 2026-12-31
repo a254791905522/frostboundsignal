@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071018">
+    <meta name="color-scheme" content="dark">
+    <meta name="apple-itunes-app" content="app-id=6849557514">
+    <title>Frostbound Signal — The cold kills you. The heat gives you away.</title>
+    <meta name="description" content="Frostbound Signal is an offline horror shooter. Play as Specter 8, manage body heat, fire a rifle, and survive a side-scrolling story before chasing a high score in Echo Run. Free on iPhone and iPad.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23071018'/%3E%3Cpath d='M6 20c4-8 16-8 20 0' fill='none' stroke='%237ad4ee' stroke-width='2'/%3E%3Crect x='11' y='12' width='10' height='5' rx='1' fill='%23ff8a2a'/%3E%3C/svg%3E">
+    <style>
+        :root {
+            --void: #05080c;
+            --ice: #0b1620;
+            --panel: rgba(10, 20, 30, 0.9);
+            --line: rgba(122, 212, 238, 0.28);
+            --snow: #e8f6fb;
+            --mist: #9bb8c6;
+            --cyan: #7ad4ee;
+            --cyan-deep: #2a8eae;
+            --ember: #ff8a2a;
+            --ember-deep: #d45c10;
+            --blood: #c43a32;
+            --frost: #c9eef8;
+            --ink: #081018;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; overflow-x: clip; }
+
+        body {
+            font-family: "Avenir Next", "Segoe UI", "Trebuchet MS", sans-serif;
+            color: var(--snow);
+            background-color: var(--void);
+            background-image:
+                radial-gradient(780px 360px at 88% -10%, rgba(255, 138, 42, 0.16), transparent 58%),
+                radial-gradient(640px 420px at -8% 12%, rgba(80, 190, 220, 0.18), transparent 55%),
+                linear-gradient(180deg, #0a1824 0%, #05080c 46%, #08141c 100%);
+            line-height: 1.55;
+            min-height: 100vh;
+        }
+
+        ::selection { background: var(--ember); color: var(--ink); }
+
+        img, svg { display: block; max-width: 100%; }
+
+        a { color: var(--cyan); }
+
+        .skip {
+            position: absolute;
+            left: 12px;
+            top: -48px;
+            background: var(--ember);
+            color: var(--ink);
+            padding: 8px 12px;
+            z-index: 30;
+            font-weight: 800;
+        }
+
+        .skip:focus { top: 12px; }
+
+        .bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(5, 10, 16, 0.92);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(12px);
+        }
+
+        .nav {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 18px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--snow);
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            min-width: 0;
+        }
+
+        .brand svg { width: 36px; height: 36px; flex: 0 0 auto; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-weight: 750;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a { color: var(--snow); text-decoration: none; }
+        .nav-links a:hover { color: var(--ember); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            padding: 12px 18px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink);
+            background: linear-gradient(180deg, #ffb15a, #ef7a1c);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 22px rgba(0, 0, 0, 0.35);
+        }
+
+        .btn:hover { filter: brightness(1.06); }
+        .btn:active { transform: translateY(1px); }
+
+        .btn-ice {
+            color: var(--ink);
+            background: linear-gradient(180deg, #b7eef8, #4eb4d0);
+        }
+
+        .nav .btn { padding: 8px 12px; font-size: 0.78rem; }
+
+        .hero { padding: 40px 22px 8px; }
+
+        .hero-grid {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+            gap: 34px;
+            align-items: center;
+        }
+
+        .hero-grid > *,
+        .steps > *,
+        .split > *,
+        .modes > *,
+        .suits > *,
+        .controls > * { min-width: 0; }
+
+        .kicker {
+            display: inline-block;
+            color: var(--ember);
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        h1, h2, h3 { line-height: 1.05; }
+
+        .mark {
+            font-size: clamp(2.8rem, 7vw, 5rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+        }
+
+        .mark span {
+            display: block;
+            margin-top: 2px;
+            color: var(--ember);
+        }
+
+        .lede {
+            max-width: 38rem;
+            margin: 16px 0 20px;
+            font-size: 1.12rem;
+            color: var(--mist);
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .text-link {
+            color: var(--snow);
+            font-weight: 800;
+            text-decoration: none;
+            border-bottom: 2px solid var(--cyan);
+            padding-bottom: 1px;
+        }
+
+        .pills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+
+        .pills li {
+            background: rgba(10, 22, 32, 0.75);
+            border: 1px solid var(--line);
+            padding: 5px 11px;
+            font-size: 0.78rem;
+            font-weight: 750;
+            color: var(--frost);
+        }
+
+        .scope {
+            background: #071018;
+            border: 1px solid var(--line);
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .scope svg { width: 100%; height: auto; }
+
+        .caption {
+            max-width: 1120px;
+            margin: 14px auto 0;
+            padding: 0 22px;
+            color: var(--mist);
+            font-size: 0.95rem;
+        }
+
+        main { max-width: 1120px; margin: 0 auto; padding: 28px 22px 72px; }
+
+        section { margin-top: 22px; }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            padding: 26px 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+        }
+
+        .section-head { max-width: 42rem; margin-bottom: 18px; }
+
+        h2 { font-size: clamp(1.65rem, 3vw, 2.3rem); margin-bottom: 8px; }
+
+        .section-head p, .panel > p { color: var(--mist); }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .step {
+            background: rgba(5, 10, 16, 0.5);
+            border: 1px solid var(--line);
+            padding: 14px;
+        }
+
+        .step b { display: block; margin: 8px 0 4px; font-size: 1.12rem; }
+
+        .step p { color: var(--mist); font-size: 0.95rem; }
+
+        .num {
+            display: inline-grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            background: var(--ember);
+            color: var(--ink);
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .heat {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            gap: 22px;
+            align-items: center;
+            background:
+                linear-gradient(120deg, rgba(12, 28, 40, 0.96), rgba(8, 14, 20, 0.94)),
+                radial-gradient(380px 160px at 88% 18%, rgba(255, 138, 42, 0.18), transparent 70%);
+        }
+
+        .meter {
+            background: #071018;
+            border: 1px solid var(--line);
+            padding: 16px;
+        }
+
+        .meter .row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .barline {
+            height: 12px;
+            background: #12202c;
+            border: 1px solid rgba(122, 212, 238, 0.25);
+            margin-bottom: 12px;
+        }
+
+        .barline i {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, #4eb4d0, #ff8a2a);
+        }
+
+        .sig {
+            color: var(--ember);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .mode h3 { font-size: 1.45rem; margin: 8px 0; }
+        .mode p { color: var(--mist); }
+        .mode.story { background: linear-gradient(180deg, rgba(18, 42, 58, 0.95), rgba(8, 16, 24, 0.95)); }
+        .mode.echo { background: linear-gradient(180deg, rgba(42, 22, 12, 0.95), rgba(16, 12, 10, 0.94)); }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            background: rgba(255, 138, 42, 0.14);
+            color: var(--ember);
+            border: 1px solid rgba(255, 138, 42, 0.4);
+        }
+
+        .tag.cyan { color: var(--cyan); background: rgba(122, 212, 238, 0.1); border-color: rgba(122, 212, 238, 0.4); }
+
+        .split { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 18px; align-items: center; }
+
+        .menu-card {
+            background: linear-gradient(180deg, rgba(8, 16, 24, 0.98), rgba(5, 10, 16, 0.98));
+            border: 1px solid var(--line);
+            padding: 22px 18px 18px;
+            text-align: left;
+        }
+
+        .menu-card .call {
+            color: var(--ember);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        .menu-card .logo {
+            margin-top: 8px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .menu-card .logo small {
+            display: block;
+            color: var(--ember);
+        }
+
+        .play-face {
+            display: block;
+            margin: 16px 0 8px;
+            background: linear-gradient(180deg, #ffb15a, #ef7a1c);
+            color: var(--ink);
+            padding: 10px 12px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .menu-card .sub {
+            display: block;
+            margin-bottom: 10px;
+            border: 1px solid var(--line);
+            padding: 8px 10px;
+            color: var(--mist);
+            font-weight: 750;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.82rem;
+        }
+
+        .suits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+        .suit h3 { margin: 8px 0; font-size: 1.3rem; }
+        .suit p { color: var(--mist); }
+
+        .swatch {
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--line);
+        }
+
+        .swatch.polar { background: linear-gradient(180deg, #d7f4fb, #4aa8c4); }
+        .swatch.ember { background: linear-gradient(180deg, #ffb15a, #c44a12); }
+        .swatch.ghost { background: linear-gradient(180deg, #cfd6dc, #4a5560); }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1.2fr 0.9fr 0.9fr;
+            gap: 12px;
+        }
+
+        .controls article h3 { margin: 8px 0; font-size: 1.22rem; }
+        .controls article p { color: var(--mist); }
+
+        .pad {
+            width: 74px;
+            height: 74px;
+            border: 3px solid var(--cyan);
+            display: grid;
+            place-items: center;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--snow);
+            background: rgba(5, 12, 18, 0.55);
+        }
+
+        .pad.fire { border-color: var(--ember); color: var(--ember); }
+
+        .facts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 28px;
+        }
+
+        .facts div {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 11px 0;
+            border-bottom: 1px solid rgba(122, 212, 238, 0.16);
+        }
+
+        .facts dt {
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            font-weight: 800;
+        }
+
+        .facts dd { font-weight: 750; text-align: right; }
+
+        .fine { margin-top: 16px; color: var(--mist); max-width: 48rem; }
+        .fine a { font-weight: 800; }
+
+        .close {
+            margin-top: 22px;
+            padding: 28px 26px;
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: center;
+            background:
+                linear-gradient(100deg, rgba(14, 36, 48, 0.96), rgba(8, 14, 20, 0.94)),
+                radial-gradient(420px 180px at 0% 100%, rgba(122, 212, 238, 0.2), transparent 70%);
+            border: 1px solid var(--line);
+        }
+
+        .close p { color: var(--mist); max-width: 36rem; margin-top: 8px; }
+
+        footer {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 4px 22px 36px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--mist);
+            font-weight: 700;
+        }
+
+        footer a { color: var(--snow); text-decoration: none; }
+        footer a:hover { color: var(--ember); }
+
+        a:focus-visible, .btn:focus-visible {
+            outline: 3px solid var(--ember);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 980px) {
+            .hero-grid, .heat, .modes, .split, .controls, .suits { grid-template-columns: minmax(0, 1fr); }
+            .steps { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 700px) {
+            .nav { align-items: stretch; }
+            .nav-links { width: 100%; justify-content: space-between; gap: 10px; }
+            .nav-links .quiet { display: none; }
+            .nav .btn { margin-left: auto; }
+            .steps, .facts { grid-template-columns: minmax(0, 1fr); }
+            .close { flex-direction: column; align-items: flex-start; }
+            .hero, .nav, main, footer, .caption { padding-left: 16px; padding-right: 16px; }
+            .hero-grid, .lede, .caption, .mark, h1, h2 { max-width: 100%; }
+            .hero-actions { width: 100%; }
+            .hero-actions .btn { width: 100%; }
+            .brand { font-size: 0.78rem; letter-spacing: 0.06em; }
+            .mark { font-size: 2.6rem; }
+            .panel, .close { padding: 20px 16px; }
+            .btn { text-align: center; max-width: 100%; }
+            .lede, .caption, .fine, .step p, .mark { overflow-wrap: anywhere; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .btn:active { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="bar">
+        <nav class="nav" aria-label="Primary">
+            <a class="brand" href="index.html">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <rect width="64" height="64" fill="#071018"/>
+                    <path d="M8 40c10-16 38-16 48 0" fill="none" stroke="#7ad4ee" stroke-width="3"/>
+                    <rect x="20" y="22" width="24" height="12" fill="#ff8a2a"/>
+                    <rect x="18" y="36" width="28" height="10" fill="#1a2a36"/>
+                </svg>
+                Frostbound
+            </a>
+            <div class="nav-links">
+                <a class="quiet" href="#heat">Body heat</a>
+                <a class="quiet" href="#modes">Modes</a>
+                <a href="privacy.html">Privacy</a>
+                <a class="btn" href="https://apps.apple.com/us/app/frostbound-signal/id6849557514?uo=4" target="_blank" rel="noopener noreferrer">App Store</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-grid">
+            <div>
+                <p class="kicker">Specter / 08 · Offline horror shooter</p>
+                <h1 class="mark">Frostbound<span>Signal</span></h1>
+                <p class="lede">The cold kills you. The heat gives you away. A station has crashed in the ice. Something walked out of it. You are Specter 8, sent alone into a blizzard with a rifle, a radio, and a fading body temperature. Follow the signal from the crash site down into a sealed bunker.</p>
+                <div class="hero-actions">
+                    <a class="btn" href="https://apps.apple.com/us/app/frostbound-signal/id6849557514?uo=4" target="_blank" rel="noopener noreferrer">Download on the App Store</a>
+                    <a class="text-link" href="#run">See the run</a>
+                </div>
+                <ul class="pills">
+                    <li>Free</li>
+                    <li>Action</li>
+                    <li>Ages 13+</li>
+                    <li>English</li>
+                    <li>iPhone &amp; iPad</li>
+                    <li>Offline</li>
+                </ul>
+            </div>
+            <figure class="scope">
+                <svg viewBox="0 0 640 420" role="img" aria-label="Pixel side-scrolling corridor. Specter 8 aims a rifle. A core meter, ammo count, and FIRE, ROLL, RELOAD, and BURST controls sit around the scene.">
+                    <rect width="640" height="420" fill="#05080c"/>
+                    <rect x="0" y="0" width="640" height="54" fill="#071018"/>
+                    <rect x="18" y="14" width="210" height="28" fill="#0d1c28" stroke="#7ad4ee" stroke-width="2"/>
+                    <rect x="28" y="22" width="10" height="12" fill="#ff8a2a"/>
+                    <text x="46" y="33" fill="#e8f6fb" font-family="Avenir Next, Trebuchet MS, sans-serif" font-size="11" font-weight="700">CORE 62%</text>
+                    <rect x="118" y="24" width="70" height="8" fill="#163040"/>
+                    <rect x="118" y="24" width="44" height="8" fill="#ff8a2a"/>
+                    <text x="196" y="33" fill="#9bb8c6" font-family="Avenir Next, Trebuchet MS, sans-serif" font-size="11" font-weight="700">AMMO 34</text>
+                    <circle cx="560" cy="28" r="16" fill="#0d1c28" stroke="#7ad4ee" stroke-width="2"/>
+                    <text x="560" y="32" text-anchor="middle" fill="#e8f6fb" font-family="Avenir Next, Trebuchet MS, sans-serif" font-size="8" font-weight="700">RADIO</text>
+                    <circle cx="604" cy="28" r="16" fill="#0d1c28" stroke="#7ad4ee" stroke-width="2"/>
+                    <rect x="599" y="22" width="4" height="12" fill="#e8f6fb"/>
+                    <rect x="606" y="22" width="4" height="12" fill="#e8f6fb"/>
+                    <text x="24" y="78" fill="#ff8a2a" font-family="Avenir Next, Trebuchet MS, sans-serif" font-size="12" font-weight="800">HIGH HEAT SIGNATURE</text>
+                    <rect x="70" y="108" width="500" height="168" fill="#8aa0aa"/>
+                    <rect x="70" y="108" width="500" height="18" fill="#6d848e"/>
+                    <rect x="86" y="140" width="54" height="86" fill="#2a3a44"/>
+                    <rect x="92" y="148" width="42" height="8" fill="#1a2830"/>
+                    <rect x="92" y="162" width="42" height="8" fill="#1a2830"/>
+                    <rect x="92" y="176" width="42" height="8" fill="#1a2830"/>
+                    <rect x="430" y="132" width="118" height="92" fill="#d7e4c8"/>
+                    <text x="440" y="152" fill="#1a2830" font-family="Avenir Next, Trebuchet MS, sans-serif" font-size="10" font-weight="800">SANITARY</text>
+                    <text x="440" y="166" fill="#1a2830" font-family="Avenir Next, Trebuchet MS, sans-serif" font-size="10" font-weight="800">NOTICE</text>
+                    <rect x="250" y="168" width="18" height="46" fill="#4aa8c4"/>
+                    <rect x="246" y="158" width="26" height="14" fill="#7ad4ee"/>
+                    <rect x="268" y="176" width="46" height="6" fill="#1a2830"/>
+                    <rect x="308" y="172" width="18" height="8" fill="#ffd24a"/>
+                    <rect x="70" y="276" width="500" height="18" fill="#1a2830"/>
+                    <g fill="#e8f6fb" opacity="0.7">
+                        <rect x="90" y="96" width="3" height="3"/>
+                        <rect x="140" y="88" width="3" height="3"/>
+                        <rect x="210" y="100" width="3" height="3"/>
+                        <rect x="280" y="90" width="3" height="3"/>
+                        <rect x="360" y="98" width="3" height="3"/>
+                        <rect x="470" y="86" width="3" height="3"/>
+                        <rect x="540" y="102" width="3" height="3"/>
+                    </g>
+                    <circle cx="92" cy="352" r="38" fill="rgba(8,20,30,0.4)" stroke="#7ad4ee" stroke-width="3"/>
+                    <circle cx="92" cy="352" r="16" fill="#123040" stroke="#7ad4ee" stroke-width="2"/>
+                    <circle cx="430" cy="330" r="26" fill="#0d1c28" stroke="#7ad4ee" stroke-width="2"/>
+                    <text x="430" y="334" text-anchor="middle" fill="#e8f6fb" font-family="Avenir Next, Trebuchet MS, sans-serif" font-size="9" font-weight="800">RELOAD</text>
+                    <circle cx="500" cy="318" r="26" fill="#0d1c28" stroke="#c9eef8" stroke-width="2"/>
+                    <text x="500" y="322" text-anchor="middle" fill="#e8f6fb" font-family="Avenir Next, Trebuchet MS, sans-serif" font-size="9" font-weight="800">BURST</text>
+                    <circle cx="430" cy="384" r="26" fill="#0d1c28" stroke="#7ad4ee" stroke-width="2"/>
+                    <text x="430" y="388" text-anchor="middle" fill="#e8f6fb" font-family="Avenir Next, Trebuchet MS, sans-serif" font-size="9" font-weight="800">ROLL</text>
+                    <circle cx="520" cy="372" r="32" fill="#1a120c" stroke="#ff8a2a" stroke-width="3"/>
+                    <text x="520" y="376" text-anchor="middle" fill="#ff8a2a" font-family="Avenir Next, Trebuchet MS, sans-serif" font-size="11" font-weight="800">FIRE</text>
+                </svg>
+            </figure>
+        </div>
+    </section>
+    <p class="caption">Landscape on iPhone or iPad. The left stick moves. FIRE, ROLL, RELOAD, and BURST sit on the right. RADIO and pause sit in the upper corner.</p>
+
+    <main id="content">
+        <section id="run" class="panel">
+            <div class="section-head">
+                <h2>Stay warm. Stay unseen.</h2>
+                <p>The story is a side-scrolling horror told through radio calls, terminals, and what was left behind. Pixel art, falling snow, and dark corridors carry Specter 8 from the crash site into the bunker.</p>
+            </div>
+            <div class="steps">
+                <article class="step">
+                    <span class="num">1</span>
+                    <b>Move</b>
+                    <p>Walk the corridor with the left stick. Running keeps the core from freezing, and it also raises the heat they can see.</p>
+                </article>
+                <article class="step">
+                    <span class="num">2</span>
+                    <b>Fire</b>
+                    <p>The rifle spends ammo. Reload when the magazine runs low. Shots keep you alive, and they warm the core.</p>
+                </article>
+                <article class="step">
+                    <span class="num">3</span>
+                    <b>Roll</b>
+                    <p>Tap Roll while moving. You are invulnerable while rolling, which is how you slip through a tight ambush.</p>
+                </article>
+                <article class="step">
+                    <span class="num">4</span>
+                    <b>Signal</b>
+                    <p>Follow the radio and the terminals down from the crash. The sealed bunker is where the story is waiting.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="panel heat" id="heat">
+            <div>
+                <p class="kicker">Body heat</p>
+                <h2>The core is the real clock.</h2>
+                <p>The cold drains you. Run, shoot, or stand by a fire to stay alive. The hotter you are, the farther away they can see you. A high heat signature is a warning, not a trophy. Let the core overheat, then release it all at once as a Heat Burst to break an ambush.</p>
+            </div>
+            <div class="meter" aria-hidden="true">
+                <div class="row"><span>Core</span><span>82%</span></div>
+                <div class="barline"><i style="width:82%"></i></div>
+                <div class="row"><span>Ammo</span><span>34</span></div>
+                <div class="barline"><i style="width:54%; background:#7ad4ee"></i></div>
+                <p class="sig">High heat signature</p>
+            </div>
+        </section>
+
+        <section id="modes">
+            <div class="section-head">
+                <h2>Survive the story, then chase a score.</h2>
+                <p>The title screen offers New Story and Echo Run. Progress saves automatically. The listing says the game plays offline, with no ads, no account, and no in-app purchases.</p>
+            </div>
+            <div class="modes">
+                <article class="panel mode story">
+                    <p class="tag cyan">New Story</p>
+                    <h3>One operator, one signal</h3>
+                    <p>Specter 8 goes in alone. Radio calls, bunker terminals, and the things left in the corridors tell what happened after the station hit the ice. Finish the story, then the second mode is waiting.</p>
+                </article>
+                <article class="panel mode echo">
+                    <p class="tag">Echo Run</p>
+                    <h3>Five sectors, one score</h3>
+                    <p>Every burst strikes twice in the same spot. Heat carries over from sector to sector. Leaving a sector cold earns a bonus. Beat your best run. The title screen keeps the burst-hit bonus and the current best in view.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="suits" class="panel">
+            <div class="section-head">
+                <h2>Three field suits.</h2>
+                <p>The title screen keeps a suit selector. Polar is the look shown on the store art. Ember and Ghost are the other two choices. The suit is a look, not a second campaign.</p>
+            </div>
+            <div class="suits">
+                <article class="suit">
+                    <div class="swatch polar" aria-hidden="true"></div>
+                    <h3>Polar</h3>
+                    <p>Ice-blue plating under a snow-heavy hood. This is the suit on the App Store screenshots.</p>
+                </article>
+                <article class="suit">
+                    <div class="swatch ember" aria-hidden="true"></div>
+                    <h3>Ember</h3>
+                    <p>A warmer field look, named for the heat you spend to stay alive.</p>
+                </article>
+                <article class="suit">
+                    <div class="swatch ghost" aria-hidden="true"></div>
+                    <h3>Ghost</h3>
+                    <p>A pale third option on the same selector, still Specter 8 under the mask.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="split panel" id="title">
+            <div class="menu-card" aria-hidden="true">
+                <p class="call">Specter / 08</p>
+                <p class="logo">Frostbound<small>Signal</small></p>
+                <span class="play-face">New Story</span>
+                <span class="sub">Echo Run</span>
+                <span class="sub">Suit / Polar</span>
+            </div>
+            <div>
+                <div class="section-head">
+                    <h2>The first screen is a radio check.</h2>
+                    <p>New Story starts the bunker descent. Echo Run is the score chase. The suit line sits under those two choices. Burst hits and the best run stay on the Echo side of the title card.</p>
+                </div>
+                <p>Contains violence, blood, and frightening scenes. Apple rates the listing 13+, with frequent cartoon or fantasy violence, horror or fear themes, guns or other weapons, and infrequent mature or suggestive themes.</p>
+            </div>
+        </section>
+
+        <section class="controls" id="controls">
+            <article class="panel">
+                <p class="kicker">Hands</p>
+                <h3>Touch, landscape</h3>
+                <p>Controls are made for iPhone and iPad. Move on the left. Combat on the right. Radio and pause stay in the corner so a corridor fight does not hide the story.</p>
+            </article>
+            <article class="panel">
+                <div class="pad" aria-hidden="true">MOVE</div>
+                <h3>Left</h3>
+                <p>The stick walks Specter 8. Roll only works while you are already moving.</p>
+            </article>
+            <article class="panel">
+                <div class="pad fire" aria-hidden="true">FIRE</div>
+                <h3>Right</h3>
+                <p>Fire, reload, roll, and burst. Burst is the heat you stored, spent in one release.</p>
+            </article>
+        </section>
+
+        <section id="facts" class="panel">
+            <div class="section-head">
+                <h2>On the device, in English.</h2>
+                <p>Version 1.0.0 is a free action game. Game Center is not enabled. The App Store privacy label says the developer does not collect data from the app.</p>
+            </div>
+            <dl class="facts">
+                <div><dt>Price</dt><dd>Free</dd></div>
+                <div><dt>Category</dt><dd>Action</dd></div>
+                <div><dt>Age</dt><dd>13+</dd></div>
+                <div><dt>Language</dt><dd>English</dd></div>
+                <div><dt>Version</dt><dd>1.0.0</dd></div>
+                <div><dt>Size</dt><dd>64.1 MB</dd></div>
+                <div><dt>Requires</dt><dd>iOS 15.0 or later</dd></div>
+                <div><dt>Devices</dt><dd>iPhone, iPad, iPod touch</dd></div>
+                <div><dt>Game Center</dt><dd>Not enabled</dd></div>
+                <div><dt>Play</dt><dd>Offline, no account</dd></div>
+            </dl>
+            <p class="fine">iPad uses iPadOS 15 or later. The store also groups the game with Adventure. Questions about the game go through the App Store product page. The <a href="privacy.html">privacy page</a> covers automatic saves, Echo Run’s best score, the chosen suit, and what version 1.0.0 does not send anywhere.</p>
+        </section>
+
+        <section class="close">
+            <div>
+                <h2>Follow the signal. Watch the core.</h2>
+                <p>A rifle, a radio, and a body temperature that can save you or sell you out. Survive the story, then take the same heat into Echo Run.</p>
+            </div>
+            <a class="btn" href="https://apps.apple.com/us/app/frostbound-signal/id6849557514?uo=4" target="_blank" rel="noopener noreferrer">Download on the App Store</a>
+        </section>
+    </main>
+
+    <footer>
+        <span>Frostbound Signal</span>
+        <span>© LOOWZ STUDIO</span>
+        <a href="privacy.html">Privacy</a>
+    </footer>
+</body>
+</html>
